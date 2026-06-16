@@ -1,0 +1,204 @@
+{
+  "info": {
+    "name": "Schedule Task API",
+    "description": "Complete API collection for Schedule Task Application",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000" },
+    { "key": "task_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        },
+        {
+          "name": "GET /ready",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ready"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Schedules",
+      "item": [
+        {
+          "name": "Create — EMAIL (one-time)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  var json = pm.response.json();",
+                  "  pm.collectionVariables.set('task_id', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/schedules",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EMAIL\",\n  \"payload\": {\n    \"to\": [\"user@example.com\"],\n    \"subject\": \"Hello from Schedule Task\",\n    \"body\": \"Scheduled email body\"\n  },\n  \"scheduleAt\": \"2030-01-01T09:00:00.000Z\",\n  \"idempotencyKey\": \"postman-email-001\",\n  \"maxRetries\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Create — FILE_READ (one-time)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/schedules",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"FILE_READ\",\n  \"payload\": {\n    \"filePath\": \"D:/LEARN BY MYSELF/nodejs-assignment/data/files/sample.txt\"\n  },\n  \"scheduleAt\": \"2030-06-01T08:00:00.000Z\",\n  \"idempotencyKey\": \"postman-file-read-001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create — FILE_IMPORT (CSV)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/schedules",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"FILE_IMPORT\",\n  \"payload\": {\n    \"filePaths\": [\n      \"D:/LEARN BY MYSELF/nodejs-assignment/data/files/sample.csv\",\n      \"D:/LEARN BY MYSELF/nodejs-assignment/data/files/sample.json\"\n    ],\n    \"format\": \"csv\"\n  },\n  \"scheduleAt\": \"2030-06-01T07:00:00.000Z\",\n  \"idempotencyKey\": \"postman-file-import-001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create — FORM_FILL",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/schedules",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"FORM_FILL\",\n  \"payload\": {\n    \"template\": {\n      \"greeting\": \"Hello, {{name}}!\",\n      \"report\": \"Report for {{month}} {{year}}\"\n    },\n    \"data\": { \"name\": \"Alice\", \"month\": \"July\", \"year\": \"2026\" }\n  },\n  \"scheduleAt\": \"2030-06-01T06:00:00.000Z\",\n  \"idempotencyKey\": \"postman-form-fill-001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create — FILE_READ (cron, weekdays 9am)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/schedules",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"FILE_READ\",\n  \"payload\": {\n    \"filePath\": \"D:/LEARN BY MYSELF/nodejs-assignment/data/files/sample.txt\"\n  },\n  \"cronExpr\": \"0 9 * * 1-5\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Push from external system (FR-02)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/schedules/push",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EMAIL\",\n  \"payload\": {\n    \"to\": [\"ops@example.com\"],\n    \"subject\": \"External System Alert\",\n    \"body\": \"Triggered by external system\"\n  },\n  \"scheduleAt\": \"2030-06-01T10:00:00.000Z\",\n  \"idempotencyKey\": \"postman-push-001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create — duplicate key → 409 (FR-09)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/schedules",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EMAIL\",\n  \"payload\": {\n    \"to\": [\"a@b.com\"],\n    \"subject\": \"Hi\",\n    \"body\": \"body\"\n  },\n  \"scheduleAt\": \"2030-01-01T09:00:00.000Z\",\n  \"idempotencyKey\": \"postman-email-001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create — validation error (no schedule) → 400",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/schedules",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"EMAIL\",\n  \"payload\": {}\n}"
+            }
+          }
+        },
+        {
+          "name": "List all tasks (FR-08)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/schedules?page=1&limit=20",
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List by status=pending",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/schedules?status=pending",
+              "query": [{ "key": "status", "value": "pending" }]
+            }
+          }
+        },
+        {
+          "name": "Get task detail with runs (FR-08)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/schedules/{{task_id}}"
+          }
+        },
+        {
+          "name": "Cancel task (FR-10)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/schedules/{{task_id}}/cancel"
+          }
+        },
+        {
+          "name": "Pause task (FR-10)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/schedules/{{task_id}}/pause"
+          }
+        },
+        {
+          "name": "Resume task (FR-10)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/schedules/{{task_id}}/resume"
+          }
+        },
+        {
+          "name": "Get non-existent task → 404",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/schedules/00000000-0000-0000-0000-000000000000"
+          }
+        }
+      ]
+    }
+  ]
+}

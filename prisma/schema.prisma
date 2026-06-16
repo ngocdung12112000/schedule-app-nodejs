@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TaskType {
+  FILE_READ
+  FILE_IMPORT
+  FORM_FILL
+  EMAIL
+}
+
+enum TaskStatus {
+  pending
+  running
+  success
+  failed
+  retrying
+  cancelled
+  paused
+}
+
+enum RunStatus {
+  success
+  failed
+}
+
+model ScheduleTask {
+  id              String     @id @default(uuid())
+  type            TaskType
+  payload         Json
+  scheduleAt      DateTime?
+  cronExpr        String?
+  status          TaskStatus @default(pending)
+  idempotencyKey  String?    @unique
+  maxRetries      Int        @default(3)
+  attempts        Int        @default(0)
+  correlationId   String
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  runs TaskRun[]
+
+  @@index([status])
+  @@index([scheduleAt])
+}
+
+model TaskRun {
+  id          String    @id @default(uuid())
+  taskId      String
+  startedAt   DateTime
+  finishedAt  DateTime?
+  status      RunStatus
+  attempt     Int
+  result      Json?
+  error       String?
+
+  task ScheduleTask @relation(fields: [taskId], references: [id])
+
+  @@index([taskId])
+}
