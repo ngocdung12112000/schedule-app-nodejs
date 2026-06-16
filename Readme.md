@@ -260,6 +260,8 @@ api-collection/
   postman_collection.json
 ```
 
+File kiến trúc [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ---
 
 ## Scripts
@@ -275,3 +277,6 @@ api-collection/
 | Test + coverage | `npm test -- --coverage` |
 | DB migrate | `npm run db:migrate` |
 | DB studio | `npm run db:studio` |
+
+## Test report
+File test report [ARCHITECTURE.md](test-report.md).

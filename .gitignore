@@ -20,9 +20,6 @@ coverage/
 data/files/*
 !data/files/.gitkeep
 
-# Test report
-test-report.md
-
 # OS
 .DS_Store
 Thumbs.db
