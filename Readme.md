@@ -181,7 +181,7 @@ Gửi email theo lịch qua SMTP (MailHog trong dev).
   "cronExpr": "0 9 1 * *"
 }
 ```
-
+![db](images/p6.png)
 ---
 
 ## Tính năng Idempotency (FR-09)
@@ -198,7 +198,9 @@ Gửi email theo lịch qua SMTP (MailHog trong dev).
 ```
 
 Push lần 2 với cùng key → `409 Conflict`.
+![409](images/p4.png)
 
+![400](images/p5.png)
 ---
 
 ## Sử dụng API collection
